@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Google Docs LaTeX → Équation Native",
+  "version": "0.2.0",
+  "description": "Convertit du LaTeX en équations natives éditables dans Google Docs",
+  "permissions": [
+    "activeTab",
+    "debugger",
+    "clipboardRead",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://docs.google.com/document/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LaTeX → Équation Google Docs"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}
