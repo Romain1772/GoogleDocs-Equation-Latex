@@ -355,7 +355,9 @@ class LatexTranspiler {
 
     // Texte brut (\text, \mathrm, \operatorname)
     if (cmd === 'text' || cmd === 'mathrm' || cmd === 'operatorname' || cmd === 'textrm') {
-      const inner = this.readArgRaw();
+      const inner = this.readArgRaw()
+        .replace(/\\acute\{([aeiouAEIOU])\}/g, (_, c) => ({ a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' }[c] || c))
+        .replace(/\\grave\{([aeiouAEIOU])\}/g, (_, c) => ({ a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù', A: 'À', E: 'È', I: 'Ì', O: 'Ò', U: 'Ù' }[c] || c));
       this.emitText(inner);
       return;
     }
@@ -439,11 +441,11 @@ class LatexTranspiler {
     const spec = LARGE_OP_WITH_BOUNDS[cmd];
     const isTextOp = cmd === 'lim' || cmd === 'liminf' || cmd === 'limsup' || cmd === 'max' || cmd === 'min';
 
-    if (lower !== null && upper !== null && spec.ab) {
+    if ((lower !== null || upper !== null) && spec.ab && !(lower !== null && upper === null && spec.a)) {
       this.emitCommand(spec.ab);
-      this.emitSubLatex(lower);
+      if (lower !== null) this.emitSubLatex(lower);
       this.emitArrowRight();
-      this.emitSubLatex(upper);
+      if (upper !== null) this.emitSubLatex(upper);
       this.emitArrowRight();
     } else if (lower !== null && upper === null && spec.a) {
       this.emitCommand(spec.a);
@@ -470,6 +472,11 @@ class LatexTranspiler {
         this.emitText(cmd);
       } else {
         this.emitCommand(cmd);
+        // Dans Google Docs, \sum sans bornes ouvre quand même les deux zones (bas puis haut)
+        if (cmd === 'sum') {
+          this.emitArrowRight();
+          this.emitArrowRight();
+        }
       }
     }
   }

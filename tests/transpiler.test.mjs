@@ -111,3 +111,20 @@ test('splitLatexSegments treats raw selection without delimiters as single equat
     { type: 'equation', value: '\\frac{a}{b} + \\vec{u}', display: false }
   ]);
 });
+
+test('transpiles \\sum without bounds by exiting both bound slots', () => {
+  const res = transpileLatex('\\sum I_{\\text{enlac\\acute{e}s}} = 0');
+  assert.equal(
+    summarize(res.actions),
+    'T(\\sum) SPACE RIGHT RIGHT T(I) T(_) T(enlacés) RIGHT T(=0)'
+  );
+});
+
+test('maps \\Longleftrightarrow and long arrow variants to native arrows', () => {
+  const res = transpileLatex('A \\Longleftrightarrow B \\Longrightarrow C \\longrightarrow D');
+  assert.equal(res.warnings.length, 0);
+  assert.equal(
+    summarize(res.actions),
+    'T(A) T(\\Leftrightarrow) SPACE T(B) T(\\Rightarrow) SPACE T(C) T(\\rightarrow) SPACE T(D)'
+  );
+});
